@@ -1,18 +1,18 @@
-<html lang="es"><head>
+<!DOCTYPE html>
+<html lang="es">
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Evaluador Pro iPad</title>
     <script src="https://tailwindcss.com"></script>
-    <link href="https://googleapis.com" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
         button, input, textarea, select { touch-action: manipulation; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
 
-        /* Estilos exclusivos al imprimir o guardar como PDF */
         @media print {
             body { background: white !important; overflow: visible !important; height: auto !important; }
             header, aside, .no-print { display: none !important; }
@@ -25,55 +25,47 @@
 </head>
 <body class="bg-[#EEF2F6] text-slate-800 h-screen flex flex-col overflow-hidden">
 
-    <!-- ========================================== -->
-    <!-- BARRA SUPERIOR EQUILIBRADA                 -->
-    <!-- ========================================== -->
-    <header class="bg-white border-b-2 border-slate-200/80 px-6 py-4 flex flex-wrap justify-between items-center gap-4 shrink-0 z-10 shadow-sm">
+    <!-- BARRA SUPERIOR -->
+    <header class="bg-white border-b-2 border-slate-200 px-6 py-4 flex flex-wrap justify-between items-center gap-4 shrink-0 z-10 shadow-sm">
         
-        <!-- Selector de Evaluación / Curso -->
         <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white text-xl font-black shadow-md shadow-indigo-200 shrink-0">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-600 flex items-center justify-center text-white text-xl font-black shadow-md shrink-0">
                 ✓
             </div>
             <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
-                <select id="eval-selector" onchange="switchEvaluation(this.value)" class="bg-transparent font-bold text-sm sm:text-base text-slate-800 px-3 py-1.5 outline-none max-w-[200px] sm:max-w-[260px] truncate cursor-pointer"><option value="eval_1">8°A - Presentación Oral</option></select>
+                <select id="eval-selector" onchange="switchEvaluation(this.value)" class="bg-transparent font-bold text-sm sm:text-base text-slate-800 px-3 py-1.5 outline-none max-w-[200px] sm:max-w-[260px] truncate cursor-pointer">
+                </select>
                 <div class="h-6 w-[1px] bg-slate-300"></div>
-                <button onclick="createNewEvaluation()" title="Nueva Evaluación" class="bg-white hover:bg-indigo-50 text-indigo-600 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm border border-slate-200/80 transition">
+                <button onclick="createNewEvaluation()" class="bg-white hover:bg-indigo-50 text-indigo-600 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm border border-slate-200 transition">
                     + Nueva
                 </button>
-                <button onclick="duplicateEvaluation()" title="Duplicar Rúbrica" class="bg-white hover:bg-slate-50 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm border border-slate-200/80 transition">
+                <button onclick="duplicateEvaluation()" class="bg-white hover:bg-slate-50 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm border border-slate-200 transition">
                     ❐ Duplicar
                 </button>
             </div>
         </div>
 
-        <!-- Navegación Principal Central con Botones Amplios -->
-        <nav class="bg-slate-100 p-1.5 rounded-2xl flex gap-2 border border-slate-200 shadow-inner">
+        <nav class="bg-slate-100 p-1.5 rounded-2xl flex gap-2 border border-slate-200">
             <button onclick="switchTab('config')" id="btn-tab-config" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 transition-all">⚙️ Configurar</button>
             <button onclick="switchTab('eval')" id="btn-tab-eval" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-white text-indigo-600 shadow-sm transition-all">✍️ Evaluar</button>
             <button onclick="switchTab('results')" id="btn-tab-results" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 transition-all">📊 Resultados</button>
         </nav>
 
-        <!-- Botón Exportar -->
-        <button onclick="exportCSV()" class="px-5 py-3 rounded-2xl text-sm font-bold bg-emerald-600 text-white shadow-md shadow-emerald-100 hover:bg-emerald-700 transition flex items-center gap-2">
+        <button onclick="exportCSV()" class="px-5 py-3 rounded-2xl text-sm font-bold bg-emerald-600 text-white shadow-md hover:bg-emerald-700 transition flex items-center gap-2">
             <span>📥</span> Exportar Excel
         </button>
     </header>
 
-    <!-- ========================================== -->
-    <!-- VISTA 1: CONFIGURACIÓN CENTRADA            -->
-    <!-- ========================================== -->
+    <!-- VISTA 1: CONFIGURACIÓN -->
     <main id="view-config" class="flex-1 overflow-y-auto p-6 sm:p-10 hidden">
         <div class="max-w-5xl mx-auto space-y-8">
             
-            <!-- Título Centrado -->
             <div class="text-center space-y-1">
                 <span class="text-xs font-extrabold text-indigo-600 uppercase tracking-widest">Ajustes del Instrumento</span>
                 <h2 class="text-2xl sm:text-3xl font-black text-slate-900">Configuración de Evaluación y Rúbrica</h2>
             </div>
 
-            <!-- Bloque 1: Datos Generales (Centrado en 3 columnas) -->
-            <div class="bg-white p-7 rounded-3xl shadow-sm border border-slate-200/90">
+            <div class="bg-white p-7 rounded-3xl shadow-sm border border-slate-200">
                 <div class="flex items-center justify-center gap-3 mb-6">
                     <span class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
                     <h3 class="text-lg font-extrabold text-slate-900">Parámetros Generales</h3>
@@ -82,364 +74,106 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="text-center">
                         <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nombre (Curso + Evaluación)</label>
-                        <input type="text" id="cfg-name" class="w-full p-3.5 text-center border-2 border-slate-200 rounded-2xl bg-slate-50/50 focus:bg-white focus:border-indigo-500 outline-none font-bold text-slate-800 transition" placeholder="Ej: 8°B - Debate Científico">
+                        <input type="text" id="cfg-name" class="w-full p-3.5 text-center border-2 border-slate-200 rounded-2xl bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none font-bold text-slate-800 transition" placeholder="Ej: 8°B - Debate Científico">
                     </div>
                     <div class="text-center">
                         <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Porcentaje Exigencia (%)</label>
-                        <input type="number" id="cfg-exigencia" value="60" min="1" max="100" class="w-full p-3.5 text-center border-2 border-slate-200 rounded-2xl bg-slate-50/50 focus:bg-white focus:border-indigo-500 outline-none font-extrabold text-lg text-slate-800">
+                        <input type="number" id="cfg-exigencia" value="60" min="1" max="100" class="w-full p-3.5 text-center border-2 border-slate-200 rounded-2xl bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none font-extrabold text-lg text-slate-800">
                     </div>
                     <div class="text-center">
                         <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Puntaje Total Rúbrica</label>
-                        <input type="text" id="cfg-total-pts" value="0 pts" class="w-full p-3.5 text-center border-2 border-indigo-100 rounded-2xl bg-indigo-50 text-indigo-700 font-black text-lg" readonly="">
+                        <input type="text" id="cfg-total-pts" value="0 pts" class="w-full p-3.5 text-center border-2 border-indigo-100 rounded-2xl bg-indigo-50 text-indigo-700 font-black text-lg" readonly>
                     </div>
                 </div>
             </div>
 
-            <!-- Separador Visual -->
             <div class="relative flex py-1 items-center">
-                <div class="flex-grow border-t-2 border-slate-300/70"></div>
+                <div class="flex-grow border-t-2 border-slate-300"></div>
                 <span class="flex-shrink mx-4 text-xs font-bold uppercase tracking-widest text-slate-400">Estudiantes y Criterios</span>
-                <div class="flex-grow border-t-2 border-slate-300/70"></div>
+                <div class="flex-grow border-t-2 border-slate-300"></div>
             </div>
 
-            <!-- Bloque 2 y 3: Grid Equilibrado -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 
-                <!-- Nómina de Alumnos (5 cols) -->
-                <div class="lg:col-span-5 bg-white p-7 rounded-3xl shadow-sm border border-slate-200/90">
+                <div class="lg:col-span-5 bg-white p-7 rounded-3xl shadow-sm border border-slate-200">
                     <div class="flex items-center justify-center gap-3 mb-2">
                         <span class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">2</span>
                         <h3 class="text-lg font-extrabold text-slate-900">Nómina de Alumnos</h3>
                     </div>
                     <p class="text-xs text-slate-500 text-center mb-4">Pega desde Excel: <b>Nombre, correo@ejemplo.com</b></p>
-                    <textarea id="cfg-students" rows="12" class="w-full p-4 border-2 border-slate-200 rounded-2xl bg-slate-50/50 focus:bg-white focus:border-indigo-500 outline-none text-sm leading-relaxed font-medium" placeholder="Ana Silva, ana.silva@colegio.cl
-Benjamín Rojas, benja.r@colegio.cl
-Camila Morales"></textarea>
+                    <textarea id="cfg-students" rows="12" class="w-full p-4 border-2 border-slate-200 rounded-2xl bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm leading-relaxed font-medium" placeholder="Ana Silva, ana.silva@colegio.cl&#10;Benjamín Rojas, benja.r@colegio.cl&#10;Camila Morales"></textarea>
                 </div>
 
-                <!-- Constructor Visual de Criterios (7 cols) -->
-                <div class="lg:col-span-7 bg-white p-7 rounded-3xl shadow-sm border border-slate-200/90 flex flex-col">
+                <div class="lg:col-span-7 bg-white p-7 rounded-3xl shadow-sm border border-slate-200 flex flex-col">
                     <div class="flex flex-col sm:flex-row justify-between items-center gap-3 mb-6 pb-4 border-b border-slate-100">
                         <div class="flex items-center gap-3">
                             <span class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">3</span>
                             <h3 class="text-lg font-extrabold text-slate-900">Criterios y Niveles</h3>
                         </div>
-                        <button onclick="addCriterion()" class="w-full sm:w-auto bg-indigo-600 text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-md shadow-indigo-100 hover:bg-indigo-700 transition">+ Agregar Criterio</button>
+                        <button onclick="addCriterion()" class="w-full sm:w-auto bg-indigo-600 text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-md hover:bg-indigo-700 transition">+ Agregar Criterio</button>
                     </div>
                     
                     <div id="criteria-list" class="space-y-6">
-                    <div class="p-5 border-2 border-slate-200/90 rounded-3xl bg-slate-50/70 space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
-                            <span class="text-xs font-black text-indigo-600 uppercase tracking-widest">Criterio #1</span>
-                            <button onclick="removeCriterion(0)" class="text-xs bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl font-bold hover:bg-rose-100 transition">Eliminar</button>
-                        </div>
-                        
-                        <input type="text" value="Dominio y claridad del tema" onchange="updateCritTitle(0, this.value)" placeholder="Escribe el título del criterio..." class="w-full p-3.5 border-2 border-slate-200 rounded-2xl bg-white font-bold text-sm sm:text-base text-slate-800 outline-none focus:border-indigo-500">
-                        
-                        <div class="space-y-3 pt-1">
-                            <div class="flex justify-between items-center">
-                                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Niveles y Puntajes:</span>
-                                <button onclick="addLevel(0)" class="text-xs font-bold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 px-3.5 py-2 rounded-xl transition">+ Añadir Nivel</button>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                
-                        <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-slate-200/80 shadow-sm">
-                            <input type="text" value="No logrado" onchange="updateLevelLabel(0, 0, this.value)" placeholder="Nivel (ej. Logrado)" class="flex-1 text-xs sm:text-sm font-semibold px-2.5 py-2 bg-slate-50 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
-                            <div class="flex items-center gap-1 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
-                                <input type="number" step="0.5" value="0" onchange="updateLevelPts(0, 0, this.value)" class="w-12 text-center text-sm font-black text-indigo-700 bg-transparent outline-none">
-                                <span class="text-xs font-bold text-indigo-500">pts</span>
-                            </div>
-                            <button onclick="removeLevel(0, 0)" title="Quitar nivel" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 font-bold text-xs flex items-center justify-center">✕</button>
-                        </div>
-                    
-                        <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-slate-200/80 shadow-sm">
-                            <input type="text" value="En desarrollo" onchange="updateLevelLabel(0, 1, this.value)" placeholder="Nivel (ej. Logrado)" class="flex-1 text-xs sm:text-sm font-semibold px-2.5 py-2 bg-slate-50 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
-                            <div class="flex items-center gap-1 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
-                                <input type="number" step="0.5" value="2" onchange="updateLevelPts(0, 1, this.value)" class="w-12 text-center text-sm font-black text-indigo-700 bg-transparent outline-none">
-                                <span class="text-xs font-bold text-indigo-500">pts</span>
-                            </div>
-                            <button onclick="removeLevel(0, 1)" title="Quitar nivel" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 font-bold text-xs flex items-center justify-center">✕</button>
-                        </div>
-                    
-                        <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-slate-200/80 shadow-sm">
-                            <input type="text" value="Logrado" onchange="updateLevelLabel(0, 2, this.value)" placeholder="Nivel (ej. Logrado)" class="flex-1 text-xs sm:text-sm font-semibold px-2.5 py-2 bg-slate-50 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
-                            <div class="flex items-center gap-1 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
-                                <input type="number" step="0.5" value="4" onchange="updateLevelPts(0, 2, this.value)" class="w-12 text-center text-sm font-black text-indigo-700 bg-transparent outline-none">
-                                <span class="text-xs font-bold text-indigo-500">pts</span>
-                            </div>
-                            <button onclick="removeLevel(0, 2)" title="Quitar nivel" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 font-bold text-xs flex items-center justify-center">✕</button>
-                        </div>
-                    
-                            </div>
-                        </div>
                     </div>
-                
-                    <div class="p-5 border-2 border-slate-200/90 rounded-3xl bg-slate-50/70 space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
-                            <span class="text-xs font-black text-indigo-600 uppercase tracking-widest">Criterio #2</span>
-                            <button onclick="removeCriterion(1)" class="text-xs bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl font-bold hover:bg-rose-100 transition">Eliminar</button>
-                        </div>
-                        
-                        <input type="text" value="Calidad del material visual" onchange="updateCritTitle(1, this.value)" placeholder="Escribe el título del criterio..." class="w-full p-3.5 border-2 border-slate-200 rounded-2xl bg-white font-bold text-sm sm:text-base text-slate-800 outline-none focus:border-indigo-500">
-                        
-                        <div class="space-y-3 pt-1">
-                            <div class="flex justify-between items-center">
-                                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Niveles y Puntajes:</span>
-                                <button onclick="addLevel(1)" class="text-xs font-bold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 px-3.5 py-2 rounded-xl transition">+ Añadir Nivel</button>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                
-                        <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-slate-200/80 shadow-sm">
-                            <input type="text" value="No logrado" onchange="updateLevelLabel(1, 0, this.value)" placeholder="Nivel (ej. Logrado)" class="flex-1 text-xs sm:text-sm font-semibold px-2.5 py-2 bg-slate-50 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
-                            <div class="flex items-center gap-1 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
-                                <input type="number" step="0.5" value="0" onchange="updateLevelPts(1, 0, this.value)" class="w-12 text-center text-sm font-black text-indigo-700 bg-transparent outline-none">
-                                <span class="text-xs font-bold text-indigo-500">pts</span>
-                            </div>
-                            <button onclick="removeLevel(1, 0)" title="Quitar nivel" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 font-bold text-xs flex items-center justify-center">✕</button>
-                        </div>
-                    
-                        <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-slate-200/80 shadow-sm">
-                            <input type="text" value="En desarrollo" onchange="updateLevelLabel(1, 1, this.value)" placeholder="Nivel (ej. Logrado)" class="flex-1 text-xs sm:text-sm font-semibold px-2.5 py-2 bg-slate-50 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
-                            <div class="flex items-center gap-1 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
-                                <input type="number" step="0.5" value="1" onchange="updateLevelPts(1, 1, this.value)" class="w-12 text-center text-sm font-black text-indigo-700 bg-transparent outline-none">
-                                <span class="text-xs font-bold text-indigo-500">pts</span>
-                            </div>
-                            <button onclick="removeLevel(1, 1)" title="Quitar nivel" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 font-bold text-xs flex items-center justify-center">✕</button>
-                        </div>
-                    
-                        <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-slate-200/80 shadow-sm">
-                            <input type="text" value="Logrado" onchange="updateLevelLabel(1, 2, this.value)" placeholder="Nivel (ej. Logrado)" class="flex-1 text-xs sm:text-sm font-semibold px-2.5 py-2 bg-slate-50 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
-                            <div class="flex items-center gap-1 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
-                                <input type="number" step="0.5" value="3" onchange="updateLevelPts(1, 2, this.value)" class="w-12 text-center text-sm font-black text-indigo-700 bg-transparent outline-none">
-                                <span class="text-xs font-bold text-indigo-500">pts</span>
-                            </div>
-                            <button onclick="removeLevel(1, 2)" title="Quitar nivel" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 font-bold text-xs flex items-center justify-center">✕</button>
-                        </div>
-                    
-                            </div>
-                        </div>
-                    </div>
-                
-                    <div class="p-5 border-2 border-slate-200/90 rounded-3xl bg-slate-50/70 space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
-                            <span class="text-xs font-black text-indigo-600 uppercase tracking-widest">Criterio #3</span>
-                            <button onclick="removeCriterion(2)" class="text-xs bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl font-bold hover:bg-rose-100 transition">Eliminar</button>
-                        </div>
-                        
-                        <input type="text" value="Tono de voz y postura" onchange="updateCritTitle(2, this.value)" placeholder="Escribe el título del criterio..." class="w-full p-3.5 border-2 border-slate-200 rounded-2xl bg-white font-bold text-sm sm:text-base text-slate-800 outline-none focus:border-indigo-500">
-                        
-                        <div class="space-y-3 pt-1">
-                            <div class="flex justify-between items-center">
-                                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Niveles y Puntajes:</span>
-                                <button onclick="addLevel(2)" class="text-xs font-bold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 px-3.5 py-2 rounded-xl transition">+ Añadir Nivel</button>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                
-                        <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-slate-200/80 shadow-sm">
-                            <input type="text" value="No logrado" onchange="updateLevelLabel(2, 0, this.value)" placeholder="Nivel (ej. Logrado)" class="flex-1 text-xs sm:text-sm font-semibold px-2.5 py-2 bg-slate-50 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
-                            <div class="flex items-center gap-1 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
-                                <input type="number" step="0.5" value="0" onchange="updateLevelPts(2, 0, this.value)" class="w-12 text-center text-sm font-black text-indigo-700 bg-transparent outline-none">
-                                <span class="text-xs font-bold text-indigo-500">pts</span>
-                            </div>
-                            <button onclick="removeLevel(2, 0)" title="Quitar nivel" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 font-bold text-xs flex items-center justify-center">✕</button>
-                        </div>
-                    
-                        <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-slate-200/80 shadow-sm">
-                            <input type="text" value="En desarrollo" onchange="updateLevelLabel(2, 1, this.value)" placeholder="Nivel (ej. Logrado)" class="flex-1 text-xs sm:text-sm font-semibold px-2.5 py-2 bg-slate-50 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
-                            <div class="flex items-center gap-1 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
-                                <input type="number" step="0.5" value="1" onchange="updateLevelPts(2, 1, this.value)" class="w-12 text-center text-sm font-black text-indigo-700 bg-transparent outline-none">
-                                <span class="text-xs font-bold text-indigo-500">pts</span>
-                            </div>
-                            <button onclick="removeLevel(2, 1)" title="Quitar nivel" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 font-bold text-xs flex items-center justify-center">✕</button>
-                        </div>
-                    
-                        <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-slate-200/80 shadow-sm">
-                            <input type="text" value="Logrado" onchange="updateLevelLabel(2, 2, this.value)" placeholder="Nivel (ej. Logrado)" class="flex-1 text-xs sm:text-sm font-semibold px-2.5 py-2 bg-slate-50 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
-                            <div class="flex items-center gap-1 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
-                                <input type="number" step="0.5" value="2" onchange="updateLevelPts(2, 2, this.value)" class="w-12 text-center text-sm font-black text-indigo-700 bg-transparent outline-none">
-                                <span class="text-xs font-bold text-indigo-500">pts</span>
-                            </div>
-                            <button onclick="removeLevel(2, 2)" title="Quitar nivel" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-100 font-bold text-xs flex items-center justify-center">✕</button>
-                        </div>
-                    
-                            </div>
-                        </div>
-                    </div>
-                </div>
                 </div>
             </div>
 
-            <!-- Separador Final y Botón Guardar Gigante -->
             <div class="pt-6 border-t-2 border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div class="flex gap-4">
                     <button onclick="deleteCurrentEvaluation()" class="px-4 py-3 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100 transition">🗑️ Eliminar Evaluación</button>
                     <button onclick="resetAllFactory()" class="px-4 py-3 rounded-xl text-slate-400 text-xs font-semibold hover:text-slate-600 transition">Restablecer fábrica</button>
                 </div>
-                <button onclick="saveConfig()" class="w-full sm:w-auto bg-emerald-600 text-white px-10 py-4 rounded-2xl font-black text-base shadow-lg shadow-emerald-200 hover:bg-emerald-700 transition transform active:scale-95">
+                <button onclick="saveConfig()" class="w-full sm:w-auto bg-emerald-600 text-white px-10 py-4 rounded-2xl font-black text-base shadow-lg hover:bg-emerald-700 transition">
                     💾 Guardar Cambios y Comenzar ➔
                 </button>
             </div>
         </div>
     </main>
 
-    <!-- ========================================== -->
-    <!-- VISTA 2: EVALUACIÓN TÁCTIL                 -->
-    <!-- ========================================== -->
+    <!-- VISTA 2: EVALUACIÓN TÁCTIL -->
     <main id="view-eval" class="flex-1 flex overflow-hidden">
         
-        <!-- Sidebar Alumnos -->
-        <aside class="w-80 bg-white border-r-2 border-slate-200/80 flex flex-col shrink-0">
-            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200/80 flex justify-between items-center">
+        <aside class="w-80 bg-white border-r-2 border-slate-200 flex flex-col shrink-0">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
                 <span class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Lista del Curso</span>
-                <span id="progress-badge" class="bg-indigo-600 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">0 / 4</span>
+                <span id="progress-badge" class="bg-indigo-600 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">0 / 0</span>
             </div>
             <div id="student-sidebar" class="flex-1 overflow-y-auto p-3 space-y-2">
-                    <div onclick="selectStudent(0)" class="p-4 rounded-2xl cursor-pointer flex justify-between items-center transition border-2 bg-indigo-600 text-white border-indigo-600 shadow-md">
-                        <div class="truncate pr-2">
-                            <div class="font-bold text-sm sm:text-base truncate">Ana Silva</div>
-                            <div class="text-xs mt-0.5 font-medium text-indigo-200">⏳ Pendiente</div>
-                        </div>
-                        <span class="px-3 py-1.5 rounded-xl font-black text-sm bg-white/20 text-white">1.0</span>
-                    </div>
-                
-                    <div onclick="selectStudent(1)" class="p-4 rounded-2xl cursor-pointer flex justify-between items-center transition border-2 bg-white border-transparent hover:bg-slate-50 hover:border-slate-200 text-slate-700">
-                        <div class="truncate pr-2">
-                            <div class="font-bold text-sm sm:text-base truncate">Benjamín Rojas</div>
-                            <div class="text-xs mt-0.5 font-medium text-slate-400">⏳ Pendiente</div>
-                        </div>
-                        <span class="px-3 py-1.5 rounded-xl font-black text-sm bg-rose-50 text-rose-600 border border-rose-200">1.0</span>
-                    </div>
-                
-                    <div onclick="selectStudent(2)" class="p-4 rounded-2xl cursor-pointer flex justify-between items-center transition border-2 bg-white border-transparent hover:bg-slate-50 hover:border-slate-200 text-slate-700">
-                        <div class="truncate pr-2">
-                            <div class="font-bold text-sm sm:text-base truncate">Camila Morales</div>
-                            <div class="text-xs mt-0.5 font-medium text-slate-400">⏳ Pendiente</div>
-                        </div>
-                        <span class="px-3 py-1.5 rounded-xl font-black text-sm bg-rose-50 text-rose-600 border border-rose-200">1.0</span>
-                    </div>
-                
-                    <div onclick="selectStudent(3)" class="p-4 rounded-2xl cursor-pointer flex justify-between items-center transition border-2 bg-white border-transparent hover:bg-slate-50 hover:border-slate-200 text-slate-700">
-                        <div class="truncate pr-2">
-                            <div class="font-bold text-sm sm:text-base truncate">Diego Soto</div>
-                            <div class="text-xs mt-0.5 font-medium text-slate-400">⏳ Pendiente</div>
-                        </div>
-                        <span class="px-3 py-1.5 rounded-xl font-black text-sm bg-rose-50 text-rose-600 border border-rose-200">1.0</span>
-                    </div>
-                </div>
+            </div>
         </aside>
 
-        <!-- Panel Derecho Centrado -->
         <section class="flex-1 flex flex-col overflow-hidden bg-[#F4F6F9]">
             
-            <!-- Cabecera del Alumno Centrada y Equilibrada -->
-            <div class="bg-white px-8 py-5 border-b-2 border-slate-200/80 shadow-sm shrink-0">
+            <div class="bg-white px-8 py-5 border-b-2 border-slate-200 shadow-sm shrink-0">
                 <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
                     
                     <div class="text-center sm:text-left">
                         <span class="inline-block text-xs font-extrabold text-indigo-600 uppercase tracking-widest bg-indigo-50 px-3 py-1 rounded-full mb-1">Estudiante Seleccionado</span>
-                        <h2 id="current-student-name" class="text-2xl sm:text-3xl font-black text-slate-900">Ana Silva</h2>
-                        <p id="current-student-email-badge" class="text-xs text-slate-500 font-medium mt-0.5">📧 ana.silva@colegio.cl</p>
+                        <h2 id="current-student-name" class="text-2xl sm:text-3xl font-black text-slate-900">Selecciona un alumno</h2>
+                        <p id="current-student-email-badge" class="text-xs text-slate-500 font-medium mt-0.5"></p>
                     </div>
 
-                    <!-- Separador vertical en escritorio -->
                     <div class="hidden sm:block h-14 w-[2px] bg-slate-200"></div>
 
-                    <!-- Marcadores de Puntaje y Nota -->
                     <div class="flex items-center gap-5">
                         <div class="bg-slate-100 border border-slate-200 px-5 py-2.5 rounded-2xl text-center">
                             <span class="block text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Puntaje</span>
-                            <span id="current-score" class="text-xl sm:text-2xl font-black text-slate-800">0 / 9</span>
+                            <span id="current-score" class="text-xl sm:text-2xl font-black text-slate-800">0 / 0</span>
                         </div>
                         <div class="bg-slate-900 text-white px-6 py-2.5 rounded-2xl text-center shadow-md min-w-[105px]">
                             <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Nota Final</span>
-                            <span id="current-grade" class="text-3xl sm:text-4xl font-black tracking-tight text-rose-400">1.0</span>
+                            <span id="current-grade" class="text-3xl sm:text-4xl font-black tracking-tight">1.0</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Botones de Rúbrica Extra Grandes y Centrados -->
             <div id="rubric-board" class="flex-1 overflow-y-auto p-6 sm:p-8 space-y-6 max-w-4xl mx-auto w-full">
-                    <div class="bg-white p-6 sm:p-7 rounded-3xl shadow-sm border border-slate-200/90">
-                        <div class="text-center pb-4 mb-5 border-b border-slate-100">
-                            <span class="text-[11px] font-extrabold text-indigo-500 uppercase tracking-widest">Criterio 1</span>
-                            <h3 class="font-extrabold text-slate-900 text-lg sm:text-xl mt-0.5">Dominio y claridad del tema</h3>
-                        </div>
-                        <div class="flex flex-wrap justify-center gap-3.5">
-                            
-                        <button onclick="setScore(101, 0)" class="flex-1 min-w-[130px] py-5 px-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 active:scale-95 bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50/70 hover:border-indigo-300">
-                            <span class="font-extrabold text-base leading-snug">No logrado</span>
-                            <span class="text-xs px-3 py-1 rounded-full font-black bg-white text-slate-600 border border-slate-200">0 pts</span>
-                        </button>
-                    
-                        <button onclick="setScore(101, 2)" class="flex-1 min-w-[130px] py-5 px-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 active:scale-95 bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50/70 hover:border-indigo-300">
-                            <span class="font-extrabold text-base leading-snug">En desarrollo</span>
-                            <span class="text-xs px-3 py-1 rounded-full font-black bg-white text-slate-600 border border-slate-200">2 pts</span>
-                        </button>
-                    
-                        <button onclick="setScore(101, 4)" class="flex-1 min-w-[130px] py-5 px-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 active:scale-95 bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50/70 hover:border-indigo-300">
-                            <span class="font-extrabold text-base leading-snug">Logrado</span>
-                            <span class="text-xs px-3 py-1 rounded-full font-black bg-white text-slate-600 border border-slate-200">4 pts</span>
-                        </button>
-                    
-                        </div>
-                    </div>
-                
-                    <div class="bg-white p-6 sm:p-7 rounded-3xl shadow-sm border border-slate-200/90">
-                        <div class="text-center pb-4 mb-5 border-b border-slate-100">
-                            <span class="text-[11px] font-extrabold text-indigo-500 uppercase tracking-widest">Criterio 2</span>
-                            <h3 class="font-extrabold text-slate-900 text-lg sm:text-xl mt-0.5">Calidad del material visual</h3>
-                        </div>
-                        <div class="flex flex-wrap justify-center gap-3.5">
-                            
-                        <button onclick="setScore(102, 0)" class="flex-1 min-w-[130px] py-5 px-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 active:scale-95 bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50/70 hover:border-indigo-300">
-                            <span class="font-extrabold text-base leading-snug">No logrado</span>
-                            <span class="text-xs px-3 py-1 rounded-full font-black bg-white text-slate-600 border border-slate-200">0 pts</span>
-                        </button>
-                    
-                        <button onclick="setScore(102, 1)" class="flex-1 min-w-[130px] py-5 px-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 active:scale-95 bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50/70 hover:border-indigo-300">
-                            <span class="font-extrabold text-base leading-snug">En desarrollo</span>
-                            <span class="text-xs px-3 py-1 rounded-full font-black bg-white text-slate-600 border border-slate-200">1 pts</span>
-                        </button>
-                    
-                        <button onclick="setScore(102, 3)" class="flex-1 min-w-[130px] py-5 px-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 active:scale-95 bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50/70 hover:border-indigo-300">
-                            <span class="font-extrabold text-base leading-snug">Logrado</span>
-                            <span class="text-xs px-3 py-1 rounded-full font-black bg-white text-slate-600 border border-slate-200">3 pts</span>
-                        </button>
-                    
-                        </div>
-                    </div>
-                
-                    <div class="bg-white p-6 sm:p-7 rounded-3xl shadow-sm border border-slate-200/90">
-                        <div class="text-center pb-4 mb-5 border-b border-slate-100">
-                            <span class="text-[11px] font-extrabold text-indigo-500 uppercase tracking-widest">Criterio 3</span>
-                            <h3 class="font-extrabold text-slate-900 text-lg sm:text-xl mt-0.5">Tono de voz y postura</h3>
-                        </div>
-                        <div class="flex flex-wrap justify-center gap-3.5">
-                            
-                        <button onclick="setScore(103, 0)" class="flex-1 min-w-[130px] py-5 px-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 active:scale-95 bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50/70 hover:border-indigo-300">
-                            <span class="font-extrabold text-base leading-snug">No logrado</span>
-                            <span class="text-xs px-3 py-1 rounded-full font-black bg-white text-slate-600 border border-slate-200">0 pts</span>
-                        </button>
-                    
-                        <button onclick="setScore(103, 1)" class="flex-1 min-w-[130px] py-5 px-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 active:scale-95 bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50/70 hover:border-indigo-300">
-                            <span class="font-extrabold text-base leading-snug">En desarrollo</span>
-                            <span class="text-xs px-3 py-1 rounded-full font-black bg-white text-slate-600 border border-slate-200">1 pts</span>
-                        </button>
-                    
-                        <button onclick="setScore(103, 2)" class="flex-1 min-w-[130px] py-5 px-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 active:scale-95 bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50/70 hover:border-indigo-300">
-                            <span class="font-extrabold text-base leading-snug">Logrado</span>
-                            <span class="text-xs px-3 py-1 rounded-full font-black bg-white text-slate-600 border border-slate-200">2 pts</span>
-                        </button>
-                    
-                        </div>
-                    </div>
-                </div>
+            </div>
 
-            <!-- Barra Inferior con Botones Amplios -->
-            <div class="bg-white px-6 py-4 border-t-2 border-slate-200/80 shrink-0 shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
+            <div class="bg-white px-6 py-4 border-t-2 border-slate-200 shrink-0">
                 <div class="max-w-4xl mx-auto flex justify-between items-center gap-4">
-                    <button onclick="prevStudent()" class="px-6 py-4 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm sm:text-base hover:bg-slate-200 transition active:scale-95 shrink-0">
+                    <button onclick="prevStudent()" class="px-6 py-4 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm sm:text-base hover:bg-slate-200 transition shrink-0">
                         ⬅ Anterior
                     </button>
                     
@@ -447,7 +181,7 @@ Camila Morales"></textarea>
                         <input type="text" id="student-comment" oninput="saveComment()" placeholder="💬 Escribe una observación o retroalimentación aquí..." class="w-full px-5 py-4 border-2 border-slate-200 rounded-2xl text-sm font-medium bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none transition">
                     </div>
 
-                    <button onclick="nextStudent()" class="px-7 py-4 rounded-2xl bg-indigo-600 text-white font-bold text-sm sm:text-base shadow-md shadow-indigo-200 hover:bg-indigo-700 transition active:scale-95 shrink-0">
+                    <button onclick="nextStudent()" class="px-7 py-4 rounded-2xl bg-indigo-600 text-white font-bold text-sm sm:text-base shadow-md hover:bg-indigo-700 transition shrink-0">
                         Siguiente ➔
                     </button>
                 </div>
@@ -455,30 +189,24 @@ Camila Morales"></textarea>
         </section>
     </main>
 
-    <!-- ========================================== -->
-    <!-- VISTA 3: RESULTADOS Y ESTADÍSTICAS         -->
-    <!-- ========================================== -->
+    <!-- VISTA 3: RESULTADOS Y ESTADÍSTICAS -->
     <main id="view-results" class="flex-1 flex overflow-hidden hidden">
         
-        <!-- Sidebar Izquierda -->
-        <aside class="w-80 bg-white border-r-2 border-slate-200/80 flex flex-col shrink-0">
+        <aside class="w-80 bg-white border-r-2 border-slate-200 flex flex-col shrink-0">
             <div class="p-3 border-b-2 border-slate-100">
                 <button onclick="selectResultMode('summary')" id="btn-res-summary" class="w-full p-4 rounded-2xl text-center font-extrabold text-sm flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-md">
                     <span>📈 Estadísticas del Curso</span>
                 </button>
             </div>
-            <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200/80 text-center">
+            <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 text-center">
                 <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-widest">Fichas Individuales</span>
             </div>
             <div id="results-sidebar" class="flex-1 overflow-y-auto p-3 space-y-2">
-                <!-- Dinámico -->
             </div>
         </aside>
 
-        <!-- Área Principal Derecha -->
         <section id="results-main-area" class="flex-1 overflow-y-auto p-6 sm:p-10 bg-[#F4F6F9]">
             
-            <!-- SUBVISTA A: ESTADÍSTICAS GENERALES DEL CURSO -->
             <div id="course-summary-panel" class="max-w-4xl mx-auto space-y-8">
                 
                 <div class="text-center space-y-1">
@@ -487,39 +215,36 @@ Camila Morales"></textarea>
                     <p class="text-sm text-slate-500 font-medium" id="stat-eval-info">Exigencia 60%</p>
                 </div>
 
-                <!-- Tarjetas de Indicadores Centradas -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
-                    <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm text-center">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center">
                         <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Promedio Curso</span>
                         <div class="text-4xl font-black text-indigo-600 mt-2" id="stat-avg">1.0</div>
                     </div>
-                    <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm text-center">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center">
                         <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">% Aprobación</span>
                         <div class="text-4xl font-black text-emerald-600 mt-2" id="stat-pass-rate">0%</div>
                     </div>
-                    <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm text-center">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center">
                         <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Nota Máxima</span>
                         <div class="text-4xl font-black text-slate-800 mt-2" id="stat-max">1.0</div>
                     </div>
-                    <div class="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm text-center">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center">
                         <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider">Nota Mínima</span>
                         <div class="text-4xl font-black text-rose-500 mt-2" id="stat-min">1.0</div>
                     </div>
                 </div>
 
-                <!-- Separador -->
                 <div class="relative flex py-1 items-center">
-                    <div class="flex-grow border-t-2 border-slate-300/70"></div>
+                    <div class="flex-grow border-t-2 border-slate-300"></div>
                     <span class="flex-shrink mx-4 text-xs font-bold uppercase tracking-widest text-slate-400">Detalle por Estudiante</span>
-                    <div class="flex-grow border-t-2 border-slate-300/70"></div>
+                    <div class="flex-grow border-t-2 border-slate-300"></div>
                 </div>
 
-                <!-- Tabla Resumen del Curso -->
-                <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full border-collapse">
                             <thead>
-                                <tr class="bg-slate-50 text-xs font-extrabold text-slate-500 uppercase border-b-2 border-slate-200/80">
+                                <tr class="bg-slate-50 text-xs font-extrabold text-slate-500 uppercase border-b-2 border-slate-200">
                                     <th class="py-4 px-6 text-left">Alumno</th>
                                     <th class="py-4 px-4 text-center">Estado</th>
                                     <th class="py-4 px-4 text-center">Puntaje</th>
@@ -527,51 +252,45 @@ Camila Morales"></textarea>
                                 </tr>
                             </thead>
                             <tbody id="stat-table-body" class="divide-y divide-slate-100 text-sm">
-                                <!-- Filas dinámicas -->
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
 
-            <!-- SUBVISTA B: FICHA INDIVIDUAL DEL ALUMNO -->
-            <div id="report-card" class="max-w-3xl mx-auto bg-white rounded-3xl shadow-md border border-slate-200/90 overflow-hidden hidden">
+            <div id="report-card" class="max-w-3xl mx-auto bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden hidden">
                 
-                <!-- Banner Superior Equilibrado -->
-                <div class="print-banner bg-gradient-to-r from-slate-900 to-indigo-950 text-white p-8 flex flex-col sm:flex-row justify-between items-center gap-6 text-center sm:text-left">
+                <div class="print-banner bg-slate-900 text-white p-8 flex flex-col sm:flex-row justify-between items-center gap-6 text-center sm:text-left">
                     <div>
                         <span class="inline-block text-xs font-extrabold uppercase tracking-widest text-indigo-300 bg-white/10 px-3 py-1 rounded-full" id="rep-eval-name">Evaluación</span>
                         <h2 class="text-3xl font-black mt-2" id="rep-student-name">Nombre Alumno</h2>
                         <p class="text-sm text-slate-300 mt-1 font-medium" id="rep-student-email">📧 sin correo</p>
                     </div>
-                    <div class="bg-white/15 backdrop-blur-md border border-white/25 px-7 py-4 rounded-3xl text-center min-w-[140px]">
+                    <div class="bg-white/15 border border-white/25 px-7 py-4 rounded-3xl text-center min-w-[140px]">
                         <span class="block text-xs font-bold uppercase tracking-wider text-indigo-200">Nota Final</span>
                         <span class="text-4xl sm:text-5xl font-black text-white my-0.5 block" id="rep-grade">7.0</span>
                         <span class="block text-xs font-semibold text-slate-300" id="rep-score">12 / 12 pts</span>
                     </div>
                 </div>
 
-                <!-- Cuerpo del Informe -->
                 <div class="p-8 space-y-6">
                     <div>
                         <h3 class="text-xs font-extrabold text-slate-400 uppercase tracking-widest text-center mb-4">Desglose por Criterio Evaluado</h3>
-                        <div id="rep-criteria-breakdown" class="divide-y-2 divide-slate-100 border-2 border-slate-200/80 rounded-2xl overflow-hidden">
-                            <!-- Filas de criterios -->
+                        <div id="rep-criteria-breakdown" class="divide-y-2 divide-slate-100 border-2 border-slate-200 rounded-2xl overflow-hidden">
                         </div>
                     </div>
 
-                    <div id="rep-comment-box" class="bg-amber-50/80 border-2 border-amber-200/80 p-5 rounded-2xl text-center">
+                    <div id="rep-comment-box" class="bg-amber-50 border-2 border-amber-200 p-5 rounded-2xl text-center">
                         <span class="text-xs font-extrabold text-amber-800 uppercase tracking-wider block mb-1">Observaciones del Docente</span>
                         <p id="rep-comment-text" class="text-sm text-slate-700 font-medium italic">Sin observaciones.</p>
                     </div>
 
-                    <!-- Botones de Acción Grandes -->
                     <div class="no-print pt-6 border-t-2 border-slate-100 flex flex-col sm:flex-row justify-center items-center gap-4">
                         <button onclick="window.print()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-7 py-4 rounded-2xl transition flex items-center justify-center gap-2 text-sm sm:text-base">
                             <span>🖨️</span> Guardar PDF / Imprimir
                         </button>
 
-                        <button onclick="sendEmailToStudent()" id="btn-send-email" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-4 rounded-2xl shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2 text-sm sm:text-base">
+                        <button onclick="sendEmailToStudent()" id="btn-send-email" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-4 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base">
                             <span>✉️</span> Enviar Resumen por Correo
                         </button>
                     </div>
@@ -614,7 +333,7 @@ Camila Morales"></textarea>
         }
 
         function init() {
-            const saved = localStorage.getItem('ipad_rubric_pro_v4');
+            const saved = localStorage.getItem('ipad_rubric_pro_v5');
             if (saved) {
                 store = JSON.parse(saved);
             }
@@ -624,10 +343,9 @@ Camila Morales"></textarea>
         }
 
         function saveToStorage() {
-            localStorage.setItem('ipad_rubric_pro_v4', JSON.stringify(store));
+            localStorage.setItem('ipad_rubric_pro_v5', JSON.stringify(store));
         }
 
-        // --- GESTIÓN DE MÚLTIPLES EVALUACIONES ---
         function renderEvalSelector() {
             const sel = document.getElementById('eval-selector');
             sel.innerHTML = '';
@@ -715,12 +433,11 @@ Camila Morales"></textarea>
 
         function resetAllFactory() {
             if(confirm("¿Borrar TODAS las evaluaciones y volver al estado inicial?")) {
-                localStorage.removeItem('ipad_rubric_pro_v4');
+                localStorage.removeItem('ipad_rubric_pro_v5');
                 location.reload();
             }
         }
 
-        // --- NAVEGACIÓN ENTRE PESTAÑAS ---
         function switchTab(tab) {
             ['config', 'eval', 'results'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
@@ -737,7 +454,6 @@ Camila Morales"></textarea>
             if (tab === 'results') renderResultsView();
         }
 
-        // --- CONSTRUCTOR VISUAL DE CONFIGURACIÓN ---
         function renderConfig() {
             const ev = getActiveEval();
             document.getElementById('cfg-name').value = ev.name;
@@ -754,7 +470,7 @@ Camila Morales"></textarea>
                 let levelsHtml = '';
                 c.levels.forEach((lvl, lIdx) => {
                     levelsHtml += `
-                        <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-slate-200/80 shadow-sm">
+                        <div class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-slate-200 shadow-sm">
                             <input type="text" value="${lvl.label}" onchange="updateLevelLabel(${cIdx}, ${lIdx}, this.value)" placeholder="Nivel (ej. Logrado)" class="flex-1 text-xs sm:text-sm font-semibold px-2.5 py-2 bg-slate-50 rounded-xl outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500">
                             <div class="flex items-center gap-1 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200">
                                 <input type="number" step="0.5" value="${lvl.pts}" onchange="updateLevelPts(${cIdx}, ${lIdx}, this.value)" class="w-12 text-center text-sm font-black text-indigo-700 bg-transparent outline-none">
@@ -766,8 +482,8 @@ Camila Morales"></textarea>
                 });
 
                 list.innerHTML += `
-                    <div class="p-5 border-2 border-slate-200/90 rounded-3xl bg-slate-50/70 space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5">
+                    <div class="p-5 border-2 border-slate-200 rounded-3xl bg-slate-50 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
                             <span class="text-xs font-black text-indigo-600 uppercase tracking-widest">Criterio #${cIdx + 1}</span>
                             <button onclick="removeCriterion(${cIdx})" class="text-xs bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl font-bold hover:bg-rose-100 transition">Eliminar</button>
                         </div>
@@ -867,7 +583,6 @@ Camila Morales"></textarea>
             switchTab('eval');
         }
 
-        // --- CÁLCULOS ---
         function getMaxScore() {
             const ev = getActiveEval();
             return ev.criteria.reduce((sum, c) => {
@@ -902,7 +617,6 @@ Camila Morales"></textarea>
             return Object.keys(stScores).length === ev.criteria.length && ev.criteria.length > 0;
         }
 
-        // --- VISTA EVALUACIÓN ---
         function renderEvalView() {
             const ev = getActiveEval();
             const sidebar = document.getElementById('student-sidebar');
@@ -972,15 +686,15 @@ Camila Morales"></textarea>
                 c.levels.forEach(lvl => {
                     const isSelected = stScores[c.id] === lvl.pts;
                     const btnStyle = isSelected 
-                        ? 'bg-indigo-600 text-white border-indigo-700 shadow-lg shadow-indigo-200 ring-2 ring-indigo-400 scale-[1.01]' 
-                        : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50/70 hover:border-indigo-300';
+                        ? 'bg-indigo-600 text-white border-indigo-700 shadow-lg ring-2 ring-indigo-400' 
+                        : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300';
 
                     const ptsBadgeStyle = isSelected
                         ? 'bg-white/20 text-white'
                         : 'bg-white text-slate-600 border border-slate-200';
 
                     buttonsHtml += `
-                        <button onclick="setScore(${c.id}, ${lvl.pts})" class="flex-1 min-w-[130px] py-5 px-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 active:scale-95 ${btnStyle}">
+                        <button onclick="setScore(${c.id}, ${lvl.pts})" class="flex-1 min-w-[130px] py-5 px-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 ${btnStyle}">
                             <span class="font-extrabold text-base leading-snug">${lvl.label}</span>
                             <span class="text-xs px-3 py-1 rounded-full font-black ${ptsBadgeStyle}">${lvl.pts} pts</span>
                         </button>
@@ -988,7 +702,7 @@ Camila Morales"></textarea>
                 });
 
                 board.innerHTML += `
-                    <div class="bg-white p-6 sm:p-7 rounded-3xl shadow-sm border border-slate-200/90">
+                    <div class="bg-white p-6 sm:p-7 rounded-3xl shadow-sm border border-slate-200">
                         <div class="text-center pb-4 mb-5 border-b border-slate-100">
                             <span class="text-[11px] font-extrabold text-indigo-500 uppercase tracking-widest">Criterio ${idx + 1}</span>
                             <h3 class="font-extrabold text-slate-900 text-lg sm:text-xl mt-0.5">${c.title}</h3>
@@ -1031,7 +745,6 @@ Camila Morales"></textarea>
             }
         }
 
-        // --- VISTA RESULTADOS Y ESTADÍSTICAS ---
         function selectResultMode(mode, studentIdx = 0) {
             resultViewMode = mode;
             if (mode === 'student') currentStudentIndex = studentIdx;
@@ -1099,7 +812,7 @@ Camila Morales"></textarea>
                 const gradeColor = gradeNum >= 4.0 ? 'text-blue-600' : 'text-rose-600';
 
                 tbody.innerHTML += `
-                    <tr onclick="selectResultMode('student', ${idx})" class="hover:bg-indigo-50/40 cursor-pointer transition">
+                    <tr onclick="selectResultMode('student', ${idx})" class="hover:bg-indigo-50 cursor-pointer transition">
                         <td class="py-4 px-6 font-bold text-slate-800">${st.name}</td>
                         <td class="py-4 px-4 text-center">
                             <span class="text-xs px-3 py-1 rounded-full font-bold ${isEval ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
@@ -1174,14 +887,13 @@ Camila Morales"></textarea>
             const btnEmail = document.getElementById('btn-send-email');
             if (studentObj.email) {
                 btnEmail.disabled = false;
-                btnEmail.className = "w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-4 rounded-2xl shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer";
+                btnEmail.className = "w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-4 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer";
             } else {
                 btnEmail.disabled = true;
                 btnEmail.className = "w-full sm:w-auto bg-slate-200 text-slate-400 font-bold px-8 py-4 rounded-2xl flex items-center justify-center gap-2 text-sm sm:text-base cursor-not-allowed";
             }
         }
 
-        // --- ENVIAR CORREO ---
         function sendEmailToStudent() {
             const ev = getActiveEval();
             const studentObj = ev.students[currentStudentIndex];
@@ -1224,7 +936,6 @@ Camila Morales"></textarea>
             window.location.href = `mailto:${studentObj.email}?subject=${subject}&body=${body}`;
         }
 
-        // --- EXPORTAR EXCEL ---
         function exportCSV() {
             const ev = getActiveEval();
             const maxScore = getMaxScore();
@@ -1255,6 +966,5 @@ Camila Morales"></textarea>
 
         init();
     </script>
-
-
-</body></html>
+</body>
+</html>
